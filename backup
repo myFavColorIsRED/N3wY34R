@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Happy New Year, my love</title>
+  <meta name="claude:search" content="A New Year greeting page. Tap the night sky to set off fireworks and reveal a love message, with a countdown to midnight.">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#14123a}
+    html,body{height:100%;margin:0}
+    body{font-family:Fraunces,Georgia,serif;color:#fff4e6;background:#14123a;overflow:hidden}
+    .card{flex:none;pointer-events:auto;background:#fffaf4;color:#2a2140;border-radius:14px;padding:24px 22px;max-width:380px;width:100%;box-sizing:border-box;text-align:left;margin:auto 0 0}
+    .card p{font-size:1rem;text-shadow:none;margin:0 0 14px}
+    .card .sign{text-align:right;font-style:italic;font-size:1.5rem;margin:0}
+    .card h1{font-size:1.5rem;text-shadow:none}
+    #open{background:#ff9fc0;color:#14123a;width:100%;max-width:380px;flex:none}
+    .gone{display:none}
+    canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+    main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding:24px;box-sizing:border-box;pointer-events:none;overflow:auto}
+    h1{font-weight:400;font-size:clamp(2.4rem,10vw,4.5rem);line-height:1.1;margin:0 0 16px;text-shadow:0 2px 20px #14123a}
+    p{font-size:1.15rem;line-height:1.7;max-width:32ch;margin:0 0 12px;text-shadow:0 1px 10px #14123a}
+    #gift{margin-top:auto;font-size:1.6rem}
+    #gift.gone{display:none}
+    #intro{margin:auto 0}
+    #intro h2{font-weight:400;font-size:2rem;margin:0 0 12px}
+    #intro button{background:#ffc46b}
+    .waiting #card,.waiting #open{display:none!important}
+    button{pointer-events:auto;font:inherit;font-size:1.05rem;background:#ffc46b;color:#14123a;border:0;border-radius:99px;padding:14px 28px;margin-top:12px;cursor:pointer}
+    button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    small{margin:14px 0 auto;font-size:.95rem;color:#c9c3f0}
+    #start.env{position:relative;width:240px;height:160px;padding:0;margin:40px auto 0;display:block;background:#f3c9a8;border-radius:8px;perspective:600px}
+    .env i{position:absolute;inset:0;display:block}
+    .env .paper{inset:12px 16px;background:#fffaf4;border-radius:4px;transition:transform .7s .6s}
+    .env .front{background:#e8ab87;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:2}
+    .env .flap{background:#d8936f;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .6s,z-index 0s .3s;z-index:3}
+    .env .seal{inset:auto;left:100px;top:76px;font-style:normal;font-size:2rem;z-index:4;transition:opacity .3s}
+    .env.opening .flap{transform:rotateX(180deg);z-index:0}
+    .env.opening .paper{transform:translateY(-80px);z-index:1}
+    .env.opening .seal{opacity:0}
+    #card{animation:rise .9s ease-out}
+    @keyframes rise{from{transform:translateY(60px) scale(.85);opacity:0}}
+    .box{position:relative;width:120px;height:90px;margin:auto auto 0;flex:none;background:#ff6f9f;border-radius:6px;animation:shake .9s}
+    .box::before{content:"";position:absolute;left:-8px;right:-8px;top:-22px;height:26px;background:#ff9fc0;border-radius:6px;animation:lid .8s .9s forwards}
+    .box::after{content:"";position:absolute;left:50px;width:20px;top:4px;bottom:0;background:#ffc46b}
+    @keyframes shake{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+    @keyframes lid{to{transform:translate(70px,-110px) rotate(40deg);opacity:0}}
+    .box+#gift{margin-top:24px;animation:pop .7s 1.2s backwards}
+    @keyframes pop{from{transform:scale(.3);opacity:0}}
+    #intro #hello{font-size:clamp(2.4rem,10vw,4rem);line-height:1.1}
+    .waiting #intro{position:absolute;inset:0;margin:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+    .waiting #intro p{margin-left:auto;margin-right:auto}
+    .waiting #count{position:absolute;bottom:16px;margin:0}
+    #photo{display:block;flex:none;width:100%;max-width:340px;height:auto;margin:16px auto 0;animation:pop .9s 1.4s backwards}
+    #photo.gone{display:none}
+    @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="waiting">
+  <div id="intro"><h2 id="hello"></h2><p>Before 2026 ends, I made you something. </p><button id="start" class="env" aria-label="Open the envelope"><i class="paper"></i><i class="front"></i><i class="flap"></i><i class="seal">❤️</i></button><p>Tap the envelope</p></div>
+  <div class="card border-0 shadow-lg" id="card"><div class="card-body p-0"><h1 id="title" class="card-title"></h1><div id="letter"></div></div></div>
+  <p id="gift" class="gone" aria-live="polite"></p>
+  <img id="photo" class="gone" src="couple.webp" alt="Our picture">
+  <button id="open" class="btn btn-lg rounded-pill mt-3">Open your New Year gift 🎁</button>
+  <small id="count"></small>
+</main>
+<script>
+  // EDIT THESE
+  const NAME = "my loveloveeee";
+  const FROM = "love";
+  const LINES = [
+    "Before the year ends lovelovee ko, I want you to know that Iloveyousosomochpo lovelove. 💗",
+    "Thank you for your patience kasi HAHAHAHHA may time talaga na sobrang nakakayamot ako selos minsan tamporurut, " +
+    "Thank you for spending time with every night and playing valorant and also sleepcall " +
+    "for me kasi yung sleep ko parang kasama kita kahit sa pag tulog thats why gustong-gusto ko sleepcall  . 🌙",
+    "For 2027, I hope na kahit anong problem kaharapin magkasama tayong gagawa ng solution dyan hindi tayo susuko sa isa't isa ," +
+    " Wish ko na mas maraming pang pasko at bagong taon dumating satin and I want to be there to celebrate it with you. ✨",
+    "ILOVEYOUSOSOSOSOSOSOSOSMUCH My brightest, Most eye-catching Color . 💫"
+  ];
+  const GIFT = "My gift: Promise ang cute pero na tawa ako Happy NEW YEAR LOVELOVEE";
+
+  const $ = id => document.getElementById(id);
+  $("title").textContent = "Happy New Year, " + NAME;
+  $("hello").textContent = "Happy New Year, " + NAME + " 💌";
+
+  const c = $("sky"), x = c.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, sparks = [], stars = [];
+  function size(){
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    stars = Array.from({length:90},()=>[Math.random()*w, Math.random()*h, Math.random()*1.5]);
+  }
+  addEventListener("resize", size); size();
+
+  function burst(px, py){
+    if (calm) return;
+    const hue = [38, 345, 190, 280][Math.random()*4|0];
+    for (let i=0;i<70;i++){
+      const a = Math.random()*6.28, s = Math.random()*4+1;
+      sparks.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,hue});
+    }
+  }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    x.fillStyle = "#fff";
+    stars.forEach(s=>x.fillRect(s[0],s[1],s[2],s[2]));
+    sparks = sparks.filter(p=>p.life>0);
+    sparks.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.vx*=.98; p.life-=.014;
+      x.fillStyle = `hsla(${p.hue},100%,70%,${Math.max(p.life,0)})`;
+      x.beginPath(); x.arc(p.x,p.y,2.2,0,6.28); x.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  const randomBurst = () => burst(w*(.15+Math.random()*.7), h*(.1+Math.random()*.4));
+  c.addEventListener("pointerdown", e => burst(e.clientX, e.clientY));
+
+  LINES.concat(FROM).forEach((t,i)=>{
+    const p = document.createElement("p");
+    p.textContent = t;
+    if (i === LINES.length) p.className = "sign";
+    $("letter").append(p);
+  });
+
+  $("start").onclick = () => {
+    $("start").disabled = true;
+    $("start").classList.add("opening");
+    setTimeout(() => {
+      $("intro").remove();
+      document.querySelector("main").classList.remove("waiting");
+      randomBurst();
+    }, calm ? 0 : 1500);
+  };
+
+  // heart made of stars
+  function heart(){
+    if (calm) return;
+    const k = Math.min(w,h)/45;
+    for (let i=0;i<120;i++){
+      const t = i/120*6.283;
+      const hx = 16*Math.sin(t)**3, hy = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+      sparks.push({x:w/2+hx*k, y:h*.28-hy*k, vx:0, vy:-.04, life:1.6, hue:345});
+    }
+  }
+  $("open").onclick = () => {
+    $("open").remove(); $("card").remove();
+    $("photo").classList.remove("gone");
+    $("gift").textContent = GIFT; $("gift").classList.remove("gone");
+    const box = document.createElement("div");
+    box.className = "box";
+    $("gift").before(box);
+    setTimeout(() => { heart(); setInterval(heart, 2500); setInterval(randomBurst, 1400); }, 1200);
+  };
+
+  const midnight = new Date(2027,0,1);
+  function tick(){
+    let s = Math.floor((midnight - new Date())/1000);
+    if (s <= 0){ $("count").textContent = "It’s 2027. Tap the sky for more fireworks."; return; }
+    const hrs = s/3600|0, m = (s%3600)/60|0;
+    $("count").textContent = `${hrs}h ${m}m ${s%60}s until 2027`;
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
